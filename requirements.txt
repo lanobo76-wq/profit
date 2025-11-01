@@ -1,0 +1,19 @@
+# Core Requirements
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-WTF==1.2.1
+WTForms==3.1.1
+python-dotenv==1.0.0
+Pillow==10.1.0
+
+# Production Server
+gunicorn==21.2.0
+
+# Security
+Flask-Limiter==3.5.0
+Flask-Talisman==1.1.0
+
+# Optional: WhatsApp notifications (requires GUI/X11, may not work in WSL/headless environments)
+# pywhatkit==5.4
+# If you get X11/display errors, comment out pywhatkit above - email notifications will still work
+

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - ProfitShop DZ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-gray-900">{{ title }}</h1>
+                <div class="flex gap-4">
+                    <a href="{{ url_for('admin_dashboard') }}" class="text-blue-600 hover:text-blue-700">← Back to Dashboard</a>
+                    <a href="{{ url_for('admin_logout') }}" class="text-red-600 hover:text-red-700">Logout</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-lg shadow p-6">
+            <form id="productForm" method="POST" enctype="multipart/form-data" class="space-y-6">
+                {{ form.hidden_tag() }}
+
+                <!-- French Name -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Name (French) *</label>
+                    {{ form.name_fr(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500") }}
+                    {% if form.name_fr.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.name_fr.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Arabic Name -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Name (Arabic) *</label>
+                    {{ form.name_ar(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", dir="rtl") }}
+                    {% if form.name_ar.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.name_ar.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- French Description -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Description (French) *</label>
+                    {{ form.description_fr(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", rows="4") }}
+                    {% if form.description_fr.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.description_fr.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Arabic Description -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Description (Arabic) *</label>
+                    {{ form.description_ar(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", rows="4", dir="rtl") }}
+                    {% if form.description_ar.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.description_ar.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Price -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Price (DZD) *</label>
+                    {{ form.price(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", step="0.01", min="0") }}
+                    {% if form.price.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.price.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Discount -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Discount (%)</label>
+                    <input type="number" name="discount_percentage" value="{{ product.discount_percentage if product else 0 }}" 
+                           min="0" max="100" step="0.1"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-gray-600 text-sm mt-1">Leave 0 for no discount</p>
+                </div>
+
+                <!-- Colors with Images Section -->
+                <div class="border-t pt-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-900">Colors & Images</h3>
+                        <button type="button" onclick="addColorSection()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                            + Add Color
+                        </button>
+                    </div>
+                    
+                    <div id="colorsContainer" class="space-y-4">
+                        <!-- Color sections will be added here dynamically -->
+                    </div>
+                    
+                    <input type="hidden" name="colors_data" id="colorsData">
+                    <p class="text-gray-600 text-sm mt-2">Add different colors and upload specific images for each color</p>
+                </div>
+
+                <!-- Sizes -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Sizes (comma-separated)</label>
+                    {{ form.sizes(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder="e.g., S, M, L, XL") }}
+                    {% if form.sizes.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.sizes.errors[0] }}</p>
+                    {% endif %}
+                    <p class="text-gray-600 text-sm mt-1">Separate multiple sizes with commas</p>
+                </div>
+
+                <!-- Stock -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Stock Quantity *</label>
+                    {{ form.availability(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", min="0") }}
+                    {% if form.availability.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.availability.errors[0] }}</p>
+                    {% endif %}
+                    <p class="text-gray-600 text-sm mt-1">Number of items available in stock</p>
+                </div>
+
+                <!-- Existing Images (for edit mode) -->
+                {% if product %}
+                <div class="border-t pt-6">
+                    <label class="block text-gray-700 font-semibold text-lg mb-3">Current Product Images</label>
+                    {% set colors_data = product.get_colors_data() %}
+                    {% if colors_data %}
+                        <div class="space-y-4">
+                        {% for color in colors_data %}
+                        <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                            <div class="flex items-center gap-2 mb-3">
+                                <div class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: {{ color.get('hex', '#808080') }}"></div>
+                                <h4 class="font-semibold text-gray-800">{{ color.name }}</h4>
+                                <span class="text-sm text-gray-500">({{ color.images|length }} images)</span>
+                            </div>
+                            <div class="grid grid-cols-5 gap-2">
+                                {% for img in color.images %}
+                                <div class="relative group">
+                                    <img src="{{ url_for('static', filename=img) }}" 
+                                         alt="Product image"
+                                         class="w-full h-20 object-cover rounded border border-gray-300">
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                        </div>
+                        <p class="text-blue-600 text-sm mt-3 font-medium">✓ These images will be kept. You can add new colors below or leave as is.</p>
+                    {% else %}
+                        <p class="text-gray-500 italic">No images yet</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Submit Button -->
+                <div class="flex justify-end space-x-4">
+                    <a href="{{ url_for('admin_dashboard') }}" 
+                       class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                        {% if product %}Update Product{% else %}Add Product{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        let colorIndex = 0;
+        const colorsData = [];
+
+        function addColorSection() {
+            const container = document.getElementById('colorsContainer');
+            const colorDiv = document.createElement('div');
+            colorDiv.className = 'p-4 border-2 border-dashed border-gray-300 rounded-lg';
+            colorDiv.id = `color-${colorIndex}`;
+            
+            colorDiv.innerHTML = `
+                <div class="flex justify-between items-center mb-3 gap-2">
+                    <input type="text" 
+                           class="flex-1 px-4 py-2 border border-gray-300 rounded-lg" 
+                           placeholder="Color name (e.g., Red)" 
+                           id="colorName-${colorIndex}"
+                           required>
+                    <input type="color" 
+                           class="w-16 h-10 border border-gray-300 rounded cursor-pointer" 
+                           id="colorHex-${colorIndex}"
+                           value="#808080"
+                           title="Pick color">
+                    <button type="button" 
+                            onclick="removeColorSection(${colorIndex})" 
+                            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                        Remove
+                    </button>
+                </div>
+                <div class="mb-2">
+                    <label class="block text-sm text-gray-700 mb-1">Upload images for this color:</label>
+                    <input type="file" 
+                           name="colorImages-${colorIndex}"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg" 
+                           id="colorImages-${colorIndex}"
+                           accept="image/*"
+                           multiple
+                           onchange="previewImages(${colorIndex})">
+                </div>
+                <div id="preview-${colorIndex}" class="grid grid-cols-4 gap-2 mt-2"></div>
+            `;
+            
+            container.appendChild(colorDiv);
+            colorIndex++;
+        }
+
+        function removeColorSection(index) {
+            const colorDiv = document.getElementById(`color-${index}`);
+            if (colorDiv) {
+                colorDiv.remove();
+            }
+        }
+
+        function previewImages(index) {
+            const input = document.getElementById(`colorImages-${index}`);
+            const preview = document.getElementById(`preview-${index}`);
+            preview.innerHTML = '';
+            
+            if (input.files) {
+                Array.from(input.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.className = 'w-full h-24 object-cover rounded-lg';
+                        preview.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+
+        // Gather all color data before form submission
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            const colorsArray = [];
+            
+            for (let i = 0; i < colorIndex; i++) {
+                const colorDiv = document.getElementById(`color-${i}`);
+                if (!colorDiv) continue; // Skip removed colors
+                
+                const colorName = document.getElementById(`colorName-${i}`)?.value.trim();
+                const colorHex = document.getElementById(`colorHex-${i}`)?.value;
+                const fileInput = document.getElementById(`colorImages-${i}`);
+                
+                if (colorName) {
+                    // Check if this color has images
+                    const hasImages = fileInput && fileInput.files && fileInput.files.length > 0;
+                    
+                    colorsArray.push({
+                        name: colorName,
+                        hex: colorHex,
+                        index: i,
+                        hasImages: hasImages
+                    });
+                }
+            }
+            
+            // Store color names data
+            document.getElementById('colorsData').value = JSON.stringify(colorsArray);
+            
+            // Check if this is edit mode
+            const titleElement = document.querySelector('h1');
+            const isEditMode = titleElement && titleElement.textContent.includes('Edit');
+            
+            // For new products, validate that at least one color with images is added
+            if (!isEditMode) {
+                if (colorsArray.length === 0) {
+                    e.preventDefault();
+                    alert('Please add at least one color!');
+                    return false;
+                }
+                
+                const hasAtLeastOneImage = colorsArray.some(c => c.hasImages);
+                if (!hasAtLeastOneImage) {
+                    e.preventDefault();
+                    alert('Please upload at least one image for your colors!');
+                    return false;
+                }
+            }
+        });
+
+        // Add first color section by default
+        window.addEventListener('DOMContentLoaded', function() {
+            addColorSection();
+        });
+    </script>
+</body>
+</html>
+

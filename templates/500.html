@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if lang == 'ar' %}
+        خطأ في الخادم - ProfitShop DZ
+    {% else %}
+        Erreur serveur - ProfitShop DZ
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-[60vh]">
+    <div class="text-center">
+        <h1 class="text-9xl font-bold text-red-600 mb-4">500</h1>
+        <h2 class="text-3xl font-semibold text-gray-900 mb-4">
+            {% if lang == 'ar' %}
+                خطأ في الخادم
+            {% else %}
+                Erreur serveur
+            {% endif %}
+        </h2>
+        <p class="text-gray-600 mb-8 text-lg">
+            {% if lang == 'ar' %}
+                عذرا، حدث خطأ ما. يرجى المحاولة لاحقا.
+            {% else %}
+                Désolé, une erreur s'est produite. Veuillez réessayer plus tard.
+            {% endif %}
+        </p>
+        <a href="{{ url_for('index') }}" 
+           class="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-lg">
+            {% if lang == 'ar' %}
+                العودة للرئيسية
+            {% else %}
+                Retour à l'accueil
+            {% endif %}
+        </a>
+    </div>
+</div>
+{% endblock %}
+

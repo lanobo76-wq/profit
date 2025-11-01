@@ -1,0 +1,22 @@
+version: '3.8'
+
+# Development docker-compose (for local testing with Docker)
+
+services:
+  web:
+    build: .
+    container_name: profitshop_dev
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=True
+    volumes:
+      - ./:/app
+      - ./static/uploads:/app/static/uploads
+      - ./ecommerce.db:/app/ecommerce.db
+    ports:
+      - "5000:8000"
+    command: gunicorn --bind 0.0.0.0:8000 --reload --workers 1 --timeout 60 app:app
+

@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ product.name_ar if lang == 'ar' else product.name_fr }} - ProfitShop DZ
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('index') }}" class="text-blue-600 hover:text-blue-700 font-medium">
+        {% if lang == 'ar' %}← العودة للمتجر{% else %}← Retour à la boutique{% endif %}
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-lg shadow-lg p-6">
+    <!-- Product Images -->
+    <div>
+        {% set colors_data = product.get_colors_data() %}
+        {% set default_images = colors_data[0].images if colors_data and colors_data[0].images else product.get_images_list() %}
+        
+        {% if default_images %}
+            <!-- Main Image -->
+            <div class="mb-4">
+                <img id="mainImage" 
+                     src="{{ url_for('static', filename=default_images[0]) }}" 
+                     alt="{{ product.name_ar if lang == 'ar' else product.name_fr }}"
+                     class="w-full h-96 object-cover rounded-lg">
+            </div>
+            
+            <!-- Thumbnail Images Container -->
+            <div id="thumbnailContainer" class="grid grid-cols-4 gap-2">
+                {% for img in default_images %}
+                <img src="{{ url_for('static', filename=img) }}" 
+                     alt="Product image {{ loop.index }}"
+                     class="thumbnail w-full h-24 object-cover rounded-lg cursor-pointer border-2 border-transparent hover:border-blue-600 transition-colors"
+                     onclick="changeMainImage('{{ url_for('static', filename=img) }}')">
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="w-full h-96 bg-gray-200 rounded-lg flex items-center justify-center">
+                <svg class="w-32 h-32 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Product Details -->
+    <div class="flex flex-col">
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">
+            {{ product.name_ar if lang == 'ar' else product.name_fr }}
+        </h1>
+
+        <div class="mb-6">
+            {% if product.has_discount() %}
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl text-gray-500 line-through">{{ product.price|format_price }}</span>
+                    <span class="text-4xl font-bold text-red-600">{{ product.get_discounted_price()|format_price }}</span>
+                    <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-bold">-{{ product.discount_percentage|int }}%</span>
+                </div>
+            {% else %}
+                <div class="text-4xl font-bold text-blue-600">
+                    {{ product.price|format_price }}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Availability -->
+        <div class="mb-6">
+            {% if product.availability > 0 %}
+                <span class="inline-flex items-center px-4 py-2 bg-green-100 text-green-800 rounded-full font-medium">
+                    <svg class="w-5 h-5 {{ 'ml-2' if lang == 'ar' else 'mr-2' }}" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    </svg>
+                    {% if lang == 'ar' %}
+                        متوفر في المخزون ({{ product.availability }} قطعة)
+                    {% else %}
+                        En stock ({{ product.availability }} pièces)
+                    {% endif %}
+                </span>
+            {% else %}
+                <span class="inline-flex items-center px-4 py-2 bg-red-100 text-red-800 rounded-full font-medium">
+                    <svg class="w-5 h-5 {{ 'ml-2' if lang == 'ar' else 'mr-2' }}" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                    </svg>
+                    {% if lang == 'ar' %}غير متوفر{% else %}Rupture de stock{% endif %}
+                </span>
+            {% endif %}
+        </div>
+
+        <!-- Description -->
+        <div class="mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-2">
+                {% if lang == 'ar' %}الوصف{% else %}Description{% endif %}
+            </h2>
+            <p class="text-gray-700 leading-relaxed whitespace-pre-line">
+                {{ product.description_ar if lang == 'ar' else product.description_fr }}
+            </p>
+        </div>
+
+        <!-- Colors -->
+        {% set colors_data = product.get_colors_data() %}
+        {% if colors_data %}
+        <div class="mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-3">
+                {% if lang == 'ar' %}الألوان المتاحة{% else %}Couleurs disponibles{% endif %}
+            </h2>
+            <div class="flex flex-wrap gap-3 items-center">
+                {% for color in colors_data %}
+                <button type="button"
+                        class="color-swatch relative group"
+                        data-color="{{ color.name }}"
+                        data-hex="{{ color.get('hex', '#' + color.name[:6] if color.name.startswith('#') else '#808080') }}"
+                        data-images="{{ color.images|tojson|escape }}"
+                        onclick="selectColor(this)">
+                    <div class="w-12 h-12 rounded-full border-4 transition-all duration-200 {{ 'border-blue-600 ring-2 ring-blue-300' if loop.first else 'border-gray-300 hover:border-blue-400' }}"
+                         style="background-color: {{ color.get('hex', '#808080') }}"></div>
+                    <span class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-gray-600 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">{{ color.name }}</span>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Sizes -->
+        {% set sizes = product.get_sizes_list() %}
+        {% if sizes %}
+        <div class="mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-2">
+                {% if lang == 'ar' %}المقاسات المتاحة{% else %}Tailles disponibles{% endif %}
+            </h2>
+            <div class="flex flex-wrap gap-2">
+                {% for size in sizes %}
+                <span class="px-4 py-2 bg-gray-100 text-gray-800 rounded-lg border border-gray-300">
+                    {{ size }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Order Button -->
+        <div class="mt-auto">
+            {% if product.availability > 0 %}
+                <a href="{{ url_for('order', product_id=product.id) }}" 
+                   class="block w-full text-center px-6 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold text-lg transition-colors">
+                    {% if lang == 'ar' %}
+                        اطلب الآن
+                    {% else %}
+                        Commander maintenant
+                    {% endif %}
+                </a>
+            {% else %}
+                <button disabled 
+                        class="block w-full text-center px-6 py-4 bg-gray-300 text-gray-600 rounded-lg cursor-not-allowed font-bold text-lg">
+                    {% if lang == 'ar' %}
+                        غير متوفر
+                    {% else %}
+                        Non disponible
+                    {% endif %}
+                </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Color and image data
+const colorImagesData = {{ product.get_colors_data()|tojson|safe }};
+
+function changeMainImage(imageSrc) {
+    document.getElementById('mainImage').src = imageSrc;
+}
+
+function selectColor(button) {
+    // Remove active class from all color swatches
+    document.querySelectorAll('.color-swatch > div').forEach(circle => {
+        circle.classList.remove('border-blue-600', 'ring-2', 'ring-blue-300');
+        circle.classList.add('border-gray-300');
+    });
+    
+    // Add active class to clicked button
+    const circle = button.querySelector('div');
+    circle.classList.remove('border-gray-300');
+    circle.classList.add('border-blue-600', 'ring-2', 'ring-blue-300');
+    
+    // Get images for this color
+    const colorName = button.dataset.color;
+    const colorData = colorImagesData.find(c => c.name === colorName);
+    
+    if (colorData && colorData.images && colorData.images.length > 0) {
+        // Update main image
+        const firstImage = colorData.images[0];
+        document.getElementById('mainImage').src = `/static/${firstImage}`;
+        
+        // Update thumbnails
+        const thumbnailContainer = document.getElementById('thumbnailContainer');
+        thumbnailContainer.innerHTML = '';
+        
+        colorData.images.forEach((img, index) => {
+            const thumbnail = document.createElement('img');
+            thumbnail.src = `/static/${img}`;
+            thumbnail.alt = `Product image ${index + 1}`;
+            thumbnail.className = 'thumbnail w-full h-24 object-cover rounded-lg cursor-pointer border-2 border-transparent hover:border-blue-600 transition-colors';
+            thumbnail.onclick = function() { changeMainImage(`/static/${img}`); };
+            thumbnailContainer.appendChild(thumbnail);
+        });
+    }
+}
+
+// Store selected color for order
+function getSelectedColor() {
+    const activeBtn = document.querySelector('.color-swatch > div.border-blue-600');
+    return activeBtn ? activeBtn.parentElement.dataset.color : null;
+}
+</script>
+{% endblock %}
+

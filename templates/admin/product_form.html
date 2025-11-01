@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - ProfitShop DZ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-gray-900">{{ title }}</h1>
+                <a href="{{ url_for('admin_dashboard') }}" class="text-blue-600 hover:text-blue-700">← Back to Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-lg shadow p-6">
+            <form method="POST" enctype="multipart/form-data" class="space-y-6">
+                {{ form.hidden_tag() }}
+
+                <!-- French Name -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Name (French) *</label>
+                    {{ form.name_fr(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500") }}
+                    {% if form.name_fr.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.name_fr.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Arabic Name -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Name (Arabic) *</label>
+                    {{ form.name_ar(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", dir="rtl") }}
+                    {% if form.name_ar.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.name_ar.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- French Description -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Description (French) *</label>
+                    {{ form.description_fr(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", rows="4") }}
+                    {% if form.description_fr.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.description_fr.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Arabic Description -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Description (Arabic) *</label>
+                    {{ form.description_ar(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", rows="4", dir="rtl") }}
+                    {% if form.description_ar.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.description_ar.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Price -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Price (DZD) *</label>
+                    {{ form.price(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", step="0.01", min="0") }}
+                    {% if form.price.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.price.errors[0] }}</p>
+                    {% endif %}
+                    <p class="text-gray-600 text-sm mt-1">Enter the price in Algerian Dinars (DZD)</p>
+                </div>
+
+                <!-- Colors -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Colors (comma-separated)</label>
+                    {{ form.colors(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder="e.g., Red, Blue, Green") }}
+                    {% if form.colors.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.colors.errors[0] }}</p>
+                    {% endif %}
+                    <p class="text-gray-600 text-sm mt-1">Separate multiple colors with commas</p>
+                </div>
+
+                <!-- Sizes -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Sizes (comma-separated)</label>
+                    {{ form.sizes(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder="e.g., S, M, L, XL") }}
+                    {% if form.sizes.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.sizes.errors[0] }}</p>
+                    {% endif %}
+                    <p class="text-gray-600 text-sm mt-1">Separate multiple sizes with commas</p>
+                </div>
+
+                <!-- Stock -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Stock Quantity *</label>
+                    {{ form.availability(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", min="0") }}
+                    {% if form.availability.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.availability.errors[0] }}</p>
+                    {% endif %}
+                    <p class="text-gray-600 text-sm mt-1">Number of items available in stock</p>
+                </div>
+
+                <!-- Images -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Product Images</label>
+                    {{ form.images(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", multiple=True) }}
+                    {% if form.images.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.images.errors[0] }}</p>
+                    {% endif %}
+                    <p class="text-gray-600 text-sm mt-1">Upload one or more product images (JPG, PNG, GIF, WebP)</p>
+                </div>
+
+                <!-- Existing Images (for edit mode) -->
+                {% if product %}
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Current Images</label>
+                    <div class="grid grid-cols-4 gap-4">
+                        {% for img in product.get_images_list() %}
+                        <div class="relative">
+                            <img src="{{ url_for('static', filename=img) }}" 
+                                 alt="Product image"
+                                 class="w-full h-24 object-cover rounded-lg border border-gray-300">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <p class="text-gray-600 text-sm mt-1">New uploads will be added to existing images</p>
+                </div>
+                {% endif %}
+
+                <!-- Submit Button -->
+                <div class="flex justify-end space-x-4">
+                    <a href="{{ url_for('admin_dashboard') }}" 
+                       class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                        {% if product %}Update Product{% else %}Add Product{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
+

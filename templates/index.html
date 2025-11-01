@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if lang == 'ar' %}
+        الرئيسية - ProfitShop DZ
+    {% else %}
+        Accueil - ProfitShop DZ
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-900 mb-6 text-center">
+        {% if lang == 'ar' %}
+            مرحبا بكم في متجرنا
+        {% else %}
+            Bienvenue dans notre boutique
+        {% endif %}
+    </h1>
+
+    <!-- Search Bar -->
+    <form method="GET" action="{{ url_for('index') }}" class="max-w-2xl mx-auto">
+        <div class="flex gap-2">
+            <input type="text" 
+                   name="search" 
+                   value="{{ search }}"
+                   placeholder="{% if lang == 'ar' %}ابحث عن منتج...{% else %}Rechercher un produit...{% endif %}"
+                   class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg">
+            <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                {% if lang == 'ar' %}بحث{% else %}Rechercher{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Products Grid -->
+{% if products.items %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+    {% for product in products.items %}
+    <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
+        <!-- Product Image -->
+        <div class="h-64 bg-gray-200 overflow-hidden">
+            {% set colors_data = product.get_colors_data() %}
+            {% if colors_data and colors_data[0].images %}
+                {# Show first image of first color #}
+                <img src="{{ url_for('static', filename=colors_data[0].images[0]) }}" 
+                     alt="{{ product.name_ar if lang == 'ar' else product.name_fr }}"
+                     class="w-full h-full object-cover">
+            {% elif product.get_images_list() %}
+                {# Fallback to general images #}
+                <img src="{{ url_for('static', filename=product.get_images_list()[0]) }}" 
+                     alt="{{ product.name_ar if lang == 'ar' else product.name_fr }}"
+                     class="w-full h-full object-cover">
+            {% else %}
+                <div class="w-full h-full flex items-center justify-center text-gray-400">
+                    <svg class="w-20 h-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Product Info -->
+        <div class="p-4">
+            <h3 class="text-xl font-semibold text-gray-900 mb-2 line-clamp-2 min-h-[3.5rem]">
+                {{ product.name_ar if lang == 'ar' else product.name_fr }}
+            </h3>
+            
+            <div class="flex flex-col mb-4">
+                {% if product.has_discount() %}
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-lg text-gray-500 line-through">{{ product.price|format_price }}</span>
+                        <span class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-bold">-{{ product.discount_percentage|int }}%</span>
+                    </div>
+                    <span class="text-2xl font-bold text-red-600">
+                        {{ product.get_discounted_price()|format_price }}
+                    </span>
+                {% else %}
+                    <span class="text-2xl font-bold text-blue-600">
+                        {{ product.price|format_price }}
+                    </span>
+                {% endif %}
+                
+                {% if product.availability > 0 %}
+                    <span class="text-sm text-green-600 font-medium">
+                        {% if lang == 'ar' %}متوفر{% else %}Disponible{% endif %}
+                    </span>
+                {% else %}
+                    <span class="text-sm text-red-600 font-medium">
+                        {% if lang == 'ar' %}غير متوفر{% else %}Rupture{% endif %}
+                    </span>
+                {% endif %}
+            </div>
+
+            <a href="{{ url_for('product_detail', id=product.id) }}" 
+               class="block w-full text-center px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors">
+                {% if lang == 'ar' %}عرض التفاصيل{% else %}Voir détails{% endif %}
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if products.pages > 1 %}
+<div class="flex justify-center items-center space-x-2">
+    {% if products.has_prev %}
+        <a href="{{ url_for('index', page=products.prev_num, search=search) }}" 
+           class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            {% if lang == 'ar' %}السابق{% else %}Précédent{% endif %}
+        </a>
+    {% endif %}
+
+    <span class="px-4 py-2 text-gray-700">
+        {% if lang == 'ar' %}
+            صفحة {{ products.page }} من {{ products.pages }}
+        {% else %}
+            Page {{ products.page }} sur {{ products.pages }}
+        {% endif %}
+    </span>
+
+    {% if products.has_next %}
+        <a href="{{ url_for('index', page=products.next_num, search=search) }}" 
+           class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            {% if lang == 'ar' %}التالي{% else %}Suivant{% endif %}
+        </a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<!-- No Products -->
+<div class="text-center py-16">
+    <svg class="w-24 h-24 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+    </svg>
+    <h2 class="text-2xl font-semibold text-gray-600 mb-2">
+        {% if lang == 'ar' %}
+            لا توجد منتجات
+        {% else %}
+            Aucun produit disponible
+        {% endif %}
+    </h2>
+    {% if search %}
+    <p class="text-gray-500">
+        {% if lang == 'ar' %}
+            لم يتم العثور على منتجات تطابق بحثك
+        {% else %}
+            Aucun produit ne correspond à votre recherche
+        {% endif %}
+    </p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if lang == 'ar' %}
+        تأكيد الطلب - ProfitShop DZ
+    {% else %}
+        Confirmation de commande - ProfitShop DZ
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('product_detail', id=product.id) }}" class="text-blue-600 hover:text-blue-700 font-medium">
+        {% if lang == 'ar' %}← العودة للمنتج{% else %}← Retour au produit{% endif %}
+    </a>
+</div>
+
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8 text-center">
+        {% if lang == 'ar' %}
+            تأكيد طلبك
+        {% else %}
+            Confirmation de votre commande
+        {% endif %}
+    </h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Product Summary -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">
+                {% if lang == 'ar' %}ملخص المنتج{% else %}Résumé du produit{% endif %}
+            </h2>
+            
+            {% set images = product.get_images_list() %}
+            {% if images %}
+            <img src="{{ url_for('static', filename=images[0]) }}" 
+                 alt="{{ product.name_ar if lang == 'ar' else product.name_fr }}"
+                 class="w-full h-48 object-cover rounded-lg mb-4">
+            {% endif %}
+
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                {{ product.name_ar if lang == 'ar' else product.name_fr }}
+            </h3>
+            
+            <div class="text-2xl font-bold text-blue-600 mb-4">
+                {{ product.price|format_price }}
+            </div>
+
+            <div class="border-t pt-4 space-y-2">
+                {% set colors = product.get_colors_list() %}
+                {% if colors %}
+                <p class="text-gray-700">
+                    <span class="font-medium">
+                        {% if lang == 'ar' %}الألوان:{% else %}Couleurs:{% endif %}
+                    </span>
+                    {{ colors|join(', ') }}
+                </p>
+                {% endif %}
+
+                {% set sizes = product.get_sizes_list() %}
+                {% if sizes %}
+                <p class="text-gray-700">
+                    <span class="font-medium">
+                        {% if lang == 'ar' %}المقاسات:{% else %}Tailles:{% endif %}
+                    </span>
+                    {{ sizes|join(', ') }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Order Form -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">
+                {% if lang == 'ar' %}معلومات التوصيل{% else %}Informations de livraison{% endif %}
+            </h2>
+
+            <form method="POST" action="{{ url_for('order', product_id=product.id) }}" class="space-y-4">
+                {{ form.hidden_tag() }}
+
+                <!-- First Name -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        {% if lang == 'ar' %}الاسم الأول *{% else %}Prénom *{% endif %}
+                    </label>
+                    {{ form.first_name(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500") }}
+                    {% if form.first_name.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.first_name.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Family Name -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        {% if lang == 'ar' %}اسم العائلة *{% else %}Nom de famille *{% endif %}
+                    </label>
+                    {{ form.family_name(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500") }}
+                    {% if form.family_name.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.family_name.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Phone -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        {% if lang == 'ar' %}رقم الهاتف *{% else %}Téléphone *{% endif %}
+                    </label>
+                    {{ form.phone(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder="0555123456") }}
+                    {% if form.phone.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.phone.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Wilaya -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        {% if lang == 'ar' %}الولاية *{% else %}Wilaya *{% endif %}
+                    </label>
+                    {{ form.wilaya(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", id="wilayaSelect") }}
+                    {% if form.wilaya.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.wilaya.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- City -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        {% if lang == 'ar' %}البلدية *{% else %}Commune *{% endif %}
+                    </label>
+                    <select name="city" id="citySelect" required disabled
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed">
+                        <option value="">{% if lang == 'ar' %}اختر الولاية أولا{% else %}Choisir wilaya d'abord{% endif %}</option>
+                    </select>
+                    {% if form.city.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.city.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Address -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        {% if lang == 'ar' %}العنوان *{% else %}Adresse *{% endif %}
+                    </label>
+                    {{ form.address(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500", rows="3") }}
+                    {% if form.address.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.address.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Color -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        {% if lang == 'ar' %}اللون *{% else %}Couleur *{% endif %}
+                    </label>
+                    <div class="flex flex-wrap gap-3">
+                        {% set colors_data = product.get_colors_data() %}
+                        {% for color in colors_data %}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="color" value="{{ color.name }}" required class="hidden peer">
+                            <div class="flex items-center gap-2 px-4 py-2 border-2 border-gray-300 rounded-lg peer-checked:border-blue-600 peer-checked:bg-blue-50 hover:border-blue-400 transition-all">
+                                <div class="w-6 h-6 rounded-full border-2 border-gray-300" style="background-color: {{ color.get('hex', '#808080') }}"></div>
+                                <span class="text-sm font-medium">{{ color.name }}</span>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% if form.color.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.color.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Size -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        {% if lang == 'ar' %}المقاس *{% else %}Taille *{% endif %}
+                    </label>
+                    {{ form.size(class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500") }}
+                    {% if form.size.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.size.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Delivery Option -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        {% if lang == 'ar' %}طريقة التوصيل *{% else %}Option de livraison *{% endif %}
+                    </label>
+                    <div class="space-y-2">
+                        {% for subfield in form.delivery_option %}
+                        <label class="flex items-center">
+                            {{ subfield(class="mr-2 ml-2") }}
+                            <span class="text-gray-700">
+                                {% if subfield.data == 'home' %}
+                                    {% if lang == 'ar' %}توصيل للمنزل{% else %}Livraison à domicile{% endif %}
+                                {% else %}
+                                    {% if lang == 'ar' %}توصيل لمكتب البريد{% else %}Livraison au bureau de poste{% endif %}
+                                {% endif %}
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% if form.delivery_option.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.delivery_option.errors[0] }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" 
+                        class="w-full px-6 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold text-lg transition-colors">
+                    {% if lang == 'ar' %}
+                        تأكيد الطلب
+                    {% else %}
+                        Confirmer la commande
+                    {% endif %}
+                </button>
+
+                <p class="text-sm text-gray-600 text-center">
+                    {% if lang == 'ar' %}
+                        * الدفع نقدا عند الاستلام
+                    {% else %}
+                        * Paiement en espèces à la livraison
+                    {% endif %}
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Dynamic city loading based on wilaya selection
+document.addEventListener('DOMContentLoaded', function() {
+    const wilayaSelect = document.getElementById('wilayaSelect');
+    const citySelect = document.getElementById('citySelect');
+    
+    if (!wilayaSelect || !citySelect) {
+        console.error('Wilaya or City select not found');
+        return;
+    }
+    
+    wilayaSelect.addEventListener('change', function() {
+        const wilayaId = this.value;
+        
+        // Clear current options
+        citySelect.innerHTML = '<option value="">{% if lang == "ar" %}جاري التحميل...{% else %}Chargement...{% endif %}</option>';
+        citySelect.disabled = true;
+        
+        if (wilayaId && wilayaId !== '') {
+            fetch(`/api/communes/${wilayaId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    citySelect.innerHTML = '<option value="">{% if lang == "ar" %}اختر البلدية{% else %}Choisir une commune{% endif %}</option>';
+                    
+                    if (data && data.length > 0) {
+                        data.forEach(commune => {
+                            const option = document.createElement('option');
+                            option.value = commune.name;
+                            option.textContent = commune.name;
+                            citySelect.appendChild(option);
+                        });
+                        citySelect.disabled = false;
+                    } else {
+                        citySelect.innerHTML = '<option value="">{% if lang == "ar" %}لا توجد بلديات{% else %}Aucune commune{% endif %}</option>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading communes:', error);
+                    citySelect.innerHTML = '<option value="">{% if lang == "ar" %}خطأ في التحميل{% else %}Erreur de chargement{% endif %}</option>';
+                    citySelect.disabled = false;
+                });
+        } else {
+            citySelect.innerHTML = '<option value="">{% if lang == "ar" %}اختر الولاية أولا{% else %}Choisir wilaya d\'abord{% endif %}</option>';
+            citySelect.disabled = true;
+        }
+    });
+    
+    // Disable city select initially if no wilaya is selected
+    if (!wilayaSelect.value || wilayaSelect.value === '') {
+        citySelect.disabled = true;
+    }
+});
+</script>
+{% endblock %}
+
